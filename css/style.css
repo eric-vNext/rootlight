@@ -526,3 +526,33 @@ body.drag-anywhere .welcome-card .dropzone { border-color: var(--gold); }
   .ask { top: auto; bottom: 0; height: 86%; width: 100%; border-right: 0; border-top: 1px solid var(--line); border-radius: 20px 20px 0 0; transform: translateY(105%); z-index: 6; }
 }
 @media (prefers-reduced-motion: reduce) { .ask, .app.ask-open .ask { transition: none; } .ask-thinking span { animation: none; opacity: .8; } }
+
+/* ---------- TV mode: a game controller, or Edge on Xbox (js/gamepad.js) ---------- */
+.dz-tv, .pad-keys { display: none; }
+.tv .dz-tv { display: block; color: var(--ink-2); font-size: 15px; margin-top: 6px; }
+.tv .dz-sub, .tv .keys { display: none; }
+.tv .pad-keys { display: flex; gap: 5px; align-items: center; color: var(--ink-3); white-space: nowrap; font-size: 13px; }
+.pad-keys i { font: 600 11px/1 Inter, sans-serif; min-width: 20px; height: 20px; padding: 0 5px; display: inline-grid; place-items: center; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--ink-2); font-style: normal; }
+.pad-keys .opt { display: inline-flex; gap: 5px; align-items: center; }
+.pad-keys i.pb { color: #e5484d; border-color: currentColor; }
+.pad-keys i.px { color: #3e8ed0; border-color: currentColor; }
+.pad-keys i.py { color: #e2b000; border-color: currentColor; }
+.tv .trail { font-size: 14px; min-height: 44px; }
+.tv .hint { font-size: 14px; }
+/* read from across the room */
+@media (min-width: 761px) {
+  .tv .panel { width: 440px; }
+  .tv .app:not(.panel-closed) .panel-toggle { right: 440px; }
+  .tv .app:not(.panel-closed) .almanac { margin-right: max(24px, calc((100% - 440px - 1100px) / 2 + 440px)); }
+}
+.tv .panel > * { zoom: 1.14; }
+.tv .palette-box { max-width: 720px; }
+.tv .palette input { font-size: 24px; padding: 22px 24px; }
+.tv .palette li { zoom: 1.15; }
+.tv .palette-foot { display: none; }
+.tv .welcome-actions .btn { font-size: 17px; padding: 14px 24px; }
+/* make it obvious what the controller is on */
+.tv :focus-visible, .gp-focus { outline: 3px solid var(--gold) !important; outline-offset: 4px; box-shadow: 0 0 0 8px var(--gold-soft); }
+.tv .trail-label { display: none; }
+@media (max-width: 1500px) { .tv .pad-keys .opt { display: none; } }
+@media (max-width: 760px) { .tv .pad-keys { display: none; } }

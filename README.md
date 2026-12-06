@@ -36,6 +36,22 @@ The **story panel** writes a short biography for each person. It also shows thei
 
 In search, `⇧↵` asks "how are we related?" and lights up the path between the two people.
 
+## Xbox and game controllers
+
+Rootlight works in Edge on Xbox, and with any game controller in a desktop browser. Pressing a controller button, opening the site on an Xbox, or adding `?tv` to the URL turns on **TV mode**: larger text in the story panel and search, a clear highlight on whatever the controller has selected, and a button guide in place of the keyboard hints (`?tv=0` keeps it off).
+
+| Button | Does |
+| --- | --- |
+| D-pad | ↑ father (hold LT for mother) · ↓ child · ←/→ siblings · moves through lists in menus |
+| A | select. On Xbox, where the controller drives a cursor, A clicks what the cursor points at |
+| B | close whatever is open, otherwise step back along your path |
+| X / Y | random relative / search (in search, X shows how you're related) |
+| LB / RB | previous / next view |
+| View / Menu | home / story panel |
+| Right stick | scroll the story panel |
+
+**Getting a file onto an Xbox:** the console's browser can't read files stored on the console, so save the `.ged` or `.gdz` to OneDrive from a PC or phone, then choose it from OneDrive in the file picker. Rootlight remembers it in that browser afterwards. Controller support lives in `js/gamepad.js`, which turns buttons into the keyboard shortcuts above.
+
 ## Files
 
 - `js/gedcom.js`: the GEDCOM parser (UTF-8/UTF-16/ANSI, CONC/CONT, note records), the family model, and the relationship calculator
@@ -43,6 +59,7 @@ In search, `⇧↵` asks "how are we related?" and lights up the path between th
 - `js/photos.js`: shrinks and stores matched photos, fills avatars, and runs the photo viewer
 - `js/asktree.js`: builds the text sent to Claude for Ask (person lines, tree facts, retrieval, computed relationships) and reads person links back out of answers
 - `js/ask.js`: the Ask panel, shown only when the Claude runtime offers it
+- `js/gamepad.js`: controller support and TV mode (Xbox, or a controller on a PC)
 - `js/appicon.js`: draws the sprout logo as the installed app's Dock and window icon (only runs inside the installed app)
 - `test/`: `node test/media.test.js`, `node test/zip.test.js`, `node test/match.test.js` and `node test/asktree.test.js`
 - `js/world.js`: eras, world events, and the Wikimedia Commons image lookup
