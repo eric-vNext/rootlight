@@ -19,7 +19,9 @@
   const WAIT = 90;  // ms: how long a press waits to see whether the browser already handled it
   const params = new URLSearchParams(location.search);
   const forcedOff = params.get('tv') === '0';
-  const isXbox = /xbox/i.test(navigator.userAgent);
+  // The new Edge on Xbox may not say "Xbox" in its user agent; the controller-mode setting
+  // that only Edge on Xbox has is a second sign.
+  const isXbox = /xbox/i.test(navigator.userAgent) || 'gamepadInputEmulation' in navigator;
 
   const native = {};   // key -> time of the last real (trusted) keydown
   const ours = {};     // key -> time we last sent it ourselves
@@ -66,9 +68,21 @@
   // Edge on Xbox treats B as the browser's Back button. Keep one history entry in hand so B
   // closes things and walks back along the path instead of leaving Rootlight, unless there
   // is nothing left to go back to.
+  // Chromium's Back button skips history entries a page adds before anyone has touched it,
+  // so the entry is added on the first press or click instead of at load.
   let guarded = false;
   function guardBack() {
     if (guarded) return;
+    const touched = navigator.userActivation ? navigator.userActivation.hasBeenActive : false;
+    if (!touched) {
+      const later = e => {
+        if (!e.isTrusted) return;
+        for (const t of ['keydown', 'pointerdown', 'click']) removeEventListener(t, later, true);
+        setTimeout(guardBack, 0);
+      };
+      for (const t of ['keydown', 'pointerdown', 'click']) addEventListener(t, later, true);
+      if (navigator.userActivation) return;
+    }
     guarded = true;
     history.pushState({ rootlight: 1 }, '');
     addEventListener('popstate', () => {

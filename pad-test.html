@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rootlight · controller test</title>
+<style>
+  body { margin: 0; padding: 28px 40px; background: #0a0f22; color: #ece8ff; font: 18px/1.45 system-ui, sans-serif; }
+  h1 { margin: 0 0 4px; font-size: 30px; color: #f2c46d; font-weight: 600; }
+  p { margin: 0 0 14px; color: #aeb0d4; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  section { background: #161e3e; border: 1px solid rgba(255,255,255,.12); border-radius: 14px; padding: 16px 20px; }
+  h2 { margin: 0 0 10px; font-size: 15px; letter-spacing: .1em; text-transform: uppercase; color: #a3a7cf; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0; }
+  dt { color: #a3a7cf; } dd { margin: 0; word-break: break-all; }
+  .yes { color: #7be0a1; } .no { color: #ff8a8a; }
+  #log { list-style: none; margin: 0; padding: 0; font: 16px/1.5 ui-monospace, monospace; max-height: 340px; overflow: hidden; }
+  #log li:first-child { color: #f2c46d; }
+  .pads span { display: inline-block; min-width: 38px; padding: 3px 7px; margin: 2px; border-radius: 8px; border: 1px solid rgba(255,255,255,.2); text-align: center; }
+  .pads span.on { background: #f2c46d; color: #0a0f22; border-color: #f2c46d; }
+  button { font: inherit; color: inherit; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.25); border-radius: 999px; padding: 10px 18px; margin: 4px 6px 4px 0; cursor: pointer; }
+  button:focus-visible, button:hover { outline: 3px solid #f2c46d; outline-offset: 3px; }
+</style>
+</head>
+<body>
+<h1>Controller test</h1>
+<p>Press every button on the controller: A, B, X, Y, the D-pad, LB, RB, LT, RT, View, Menu, and both sticks. Then take a screenshot (Xbox button → Capture) or a photo of the screen and send it over. Nothing here leaves the console.</p>
+
+<div class="grid">
+  <section>
+    <h2>This browser</h2>
+    <dl id="facts"></dl>
+    <div style="margin-top:12px">
+      <button id="raw">Ask Edge for raw controller input</button>
+      <button id="cursor">Back to cursor mode</button>
+      <button id="pick">Open a file picker</button>
+      <input id="file" type="file" hidden>
+    </div>
+  </section>
+  <section>
+    <h2>Controller as the page sees it</h2>
+    <div id="pads" class="pads">No controller reported yet. Press a button.</div>
+  </section>
+  <section style="grid-column: 1 / -1">
+    <h2>Events, newest first</h2>
+    <ul id="log"></ul>
+  </section>
+</div>
+
+<script>
+(function () {
+  const $ = s => document.querySelector(s);
+  const NAMES = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu', 'LS', 'RS', '↑', '↓', '←', '→', 'Xbox'];
+  const lines = [];
+  function log(msg) {
+    lines.unshift(`${(performance.now() / 1000).toFixed(1)}s  ${msg}`);
+    lines.length = Math.min(lines.length, 14);
+    $('#log').innerHTML = lines.map(l => `<li>${l.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</li>`).join('');
+  }
+  const yn = v => `<span class="${v ? 'yes' : 'no'}">${v ? 'yes' : 'no'}</span>`;
+  function facts() {
+    const n = navigator;
+    $('#facts').innerHTML = [
+      ['User agent', n.userAgent],
+      ['Says “Xbox”', yn(/xbox/i.test(n.userAgent))],
+      ['gamepadInputEmulation', 'gamepadInputEmulation' in n ? `<span class="yes">present</span>: ${n.gamepadInputEmulation}` : '<span class="no">absent</span>'],
+      ['Gamepad API', yn(!!n.getGamepads)],
+      ['Screen (CSS px)', `${innerWidth} × ${innerHeight} at ${devicePixelRatio}× (zoom changes this)`],
+      ['Touched yet', n.userActivation ? yn(n.userActivation.hasBeenActive) : 'unknown'],
+      ['History entries', history.length],
+    ].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+  }
+  facts();
+  setInterval(facts, 1000);
+
+  // Keyboard, cursor, scroll, zoom and Back, as Edge delivers them
+  addEventListener('keydown', e => {
+    const mods = ['ctrlKey', 'shiftKey', 'altKey', 'metaKey'].filter(m => e[m]).map(m => m.replace('Key', '')).join('+');
+    log(`keydown  key=${e.key}  code=${e.code}${mods ? '  +' + mods : ''}${e.repeat ? '  (repeat)' : ''}`);
+  }, true);
+  addEventListener('pointerdown', e => log(`pointerdown  type=${e.pointerType}  button=${e.button}  at ${Math.round(e.clientX)},${Math.round(e.clientY)}  on <${e.target.tagName.toLowerCase()}>`), true);
+  addEventListener('click', e => log(`click  on <${e.target.tagName.toLowerCase()}${e.target.id ? '#' + e.target.id : ''}>`), true);
+  let lastWheel = 0;
+  addEventListener('wheel', e => { if (performance.now() - lastWheel > 300) { lastWheel = performance.now(); log(`wheel  dy=${Math.round(e.deltaY)}${e.ctrlKey ? '  +Ctrl (zoom)' : ''}`); } }, { capture: true, passive: true });
+  addEventListener('resize', () => log(`resize  ${innerWidth} × ${innerHeight} at ${devicePixelRatio}×`));
+  if (window.visualViewport) visualViewport.addEventListener('resize', () => log(`visual viewport scale ${visualViewport.scale.toFixed(2)}`));
+  addEventListener('gamepadconnected', e => log(`gamepadconnected  ${e.gamepad.id}`));
+  addEventListener('gamepaddisconnected', e => log(`gamepaddisconnected  ${e.gamepad.id}`));
+  addEventListener('popstate', () => { log('popstate  (Back was caught, page stays)'); history.pushState({ t: 1 }, ''); });
+  addEventListener('beforeunload', () => log('beforeunload'));
+  document.addEventListener('visibilitychange', () => log(`visibility  ${document.visibilityState}`));
+
+  // A history entry to catch Back with, added after the first touch so Chromium doesn't skip it
+  let guarded = false;
+  const guard = e => { if (guarded || !e.isTrusted) return; guarded = true; setTimeout(() => { history.pushState({ t: 1 }, ''); log('Back is now caught here (press B to test)'); }, 0); };
+  for (const t of ['keydown', 'pointerdown', 'click']) addEventListener(t, guard, true);
+
+  // Live controller state through the Gamepad API
+  const prev = {};
+  function poll() {
+    const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
+    if (pads.length) {
+      $('#pads').innerHTML = pads.map(p => `<div><b>${p.id}</b> · mapping: ${p.mapping || 'none'}</div>
+        <div>${p.buttons.map((b, i) => `<span class="${b.pressed ? 'on' : ''}">${NAMES[i] || i}</span>`).join('')}</div>
+        <div>sticks: ${p.axes.map(a => a.toFixed(2)).join('  ')}</div>`).join('');
+      for (const p of pads) p.buttons.forEach((b, i) => {
+        const k = p.index + ':' + i;
+        if (b.pressed && !prev[k]) log(`Gamepad API  ${NAMES[i] || 'button ' + i} pressed`);
+        prev[k] = b.pressed;
+      });
+    }
+    requestAnimationFrame(poll);
+  }
+  requestAnimationFrame(poll);
+
+  $('#raw').addEventListener('click', () => {
+    try { navigator.gamepadInputEmulation = 'gamepad'; } catch (e) { log('setting failed: ' + e.message); }
+    log(`asked for raw input · gamepadInputEmulation is now ${navigator.gamepadInputEmulation}`);
+  });
+  $('#cursor').addEventListener('click', () => {
+    try { navigator.gamepadInputEmulation = 'mouse'; } catch (e) { }
+    log(`asked for cursor · gamepadInputEmulation is now ${navigator.gamepadInputEmulation}`);
+  });
+  // Menu or View on the controller also restores the cursor, in case raw input leaves no way to click
+  addEventListener('keydown', e => { if (e.key === 'GamepadMenu' || e.key === 'GamepadView') $('#cursor').click(); });
+  $('#pick').addEventListener('click', () => { log('file picker requested'); $('#file').click(); });
+  $('#file').addEventListener('change', e => log(`file chosen: ${e.target.files[0] ? e.target.files[0].name : 'none'}`));
+  $('#file').addEventListener('cancel', () => log('file picker cancelled'));
+  log('page loaded');
+})();
+</script>
+</body>
+</html>
