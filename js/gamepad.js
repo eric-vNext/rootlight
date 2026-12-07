@@ -52,6 +52,17 @@
     native[k] = performance.now();
   }, true);
   for (const t of ['pointerdown', 'mousedown']) window.addEventListener(t, e => { if (e.isTrusted) lastPointer = performance.now(); }, true);
+
+  // Edge on Xbox keeps the controller for its own cursor until the visitor allows the site
+  // to use it, with a controller icon in the address bar. It reports itself as Windows Edge
+  // and its cursor taps arrive as touches, so the first touch in Windows Edge before any
+  // controller press brings up a pointer to that icon.
+  let padSeen = false;
+  window.addEventListener('pointerdown', e => {
+    if (padSeen || !e.isTrusted || e.pointerType !== 'touch' || !/Edg\//.test(navigator.userAgent) || !/Windows/.test(navigator.userAgent)) return;
+    try { if (sessionStorage.getItem('rootlight.padTip')) return; sessionStorage.setItem('rootlight.padTip', '1'); } catch (err) { }
+    setTimeout(() => window.U && U.toast('On an Xbox? Select the 🎮 controller icon at the right of Edge’s address bar to let Rootlight use your controller, then press any button.', 9000), 400);
+  }, true);
   let lastMove = null;
   window.addEventListener('pointermove', e => {
     // the cursor moved on purpose: stop showing the controller's focus ring
@@ -187,6 +198,7 @@
     for (let i = 0; i <= 15; i++) {
       if (down[i] && !held[i]) {
         held[i] = true; since[i] = now + REPEAT_AFTER;
+        padSeen = true;
         tv(true);
         press(i, 'pad');
       } else if (down[i] && i in DIR && now >= since[i]) {

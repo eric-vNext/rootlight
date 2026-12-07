@@ -38,7 +38,7 @@ In search, `⇧↵` asks "how are we related?" and lights up the path between th
 
 ## Xbox and game controllers
 
-Rootlight works in Edge on Xbox, and with any game controller in a desktop browser. Pressing a controller button, opening the site on an Xbox, or adding `?tv` to the URL turns on **TV mode**: larger text in the story panel and search, a clear highlight on whatever the controller has selected, and a button guide in place of the keyboard hints (`?tv=0` keeps it off).
+Rootlight works in Edge on Xbox, and with any game controller in a desktop browser. **On Xbox, Edge keeps the controller for its own cursor until you allow the site to use it:** select the 🎮 controller icon at the right of Edge's address bar (Rootlight shows a tip the first time you tap with the cursor), then press any button. Without that, A clicks where the cursor points, B goes back in Edge and the triggers zoom; the D-pad still walks the family as arrow keys. Pressing a controller button that reaches the page, or adding `?tv` to the URL turns on **TV mode**: larger text in the story panel and search, a clear highlight on whatever the controller has selected, and a button guide in place of the keyboard hints (`?tv=0` keeps it off).
 
 | Button | Does |
 | --- | --- |
